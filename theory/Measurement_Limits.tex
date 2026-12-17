@@ -1,0 +1,327 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=.92in,headheight=17pt,headsep=19pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,fancyhdr,hyperref}
+\definecolor{sea}{HTML}{006C65}\definecolor{ink}{HTML}{18374A}
+\definecolor{clay}{HTML}{A5401B}\definecolor{pale}{HTML}{E5F3EF}
+\definecolor{mute}{HTML}{4D6779}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,
+pdftitle={Measurement limits in Skeleton Lab},pdfauthor={SMM research}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{sea}SKELETON LAB\quad /\quad METHODS}
+\fancyhead[R]{\sffamily\small\color{mute}SMM\qquad 16 DEC 2026}
+\fancyfoot[L]{\small\sffamily\color{mute}Controlled movement measurement \quad $\cdot$ \quad Finite designs}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\linespread{1.045}\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}}
+\setlength{\emergencystretch}{1.3em}
+\newcommand{\head}[2]{\clearpage\noindent{\sffamily\bfseries\color{sea}\small #1}\par\vspace{2pt}{\sffamily\bfseries\LARGE\color{ink}#2}\par\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{sea}#1}\par}
+\newcommand{\note}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-18pt\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\tagged}[1]{{\sffamily\bfseries\color{clay}#1}\enspace}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\rms}[1]{\norm{#1}_{\rm rms}}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\R}{\mathbb R}
+\newtheorem{thm}{Theorem}\newtheorem{prop}[thm]{Proposition}
+\renewcommand{\arraystretch}{1.13}
+\begin{document}\color{ink}
+\pdfbookmark[1]{Research question}{start}
+{\sffamily\bfseries\color{sea}\small RESEARCH NOTE\quad /\quad IDENTIFIABILITY AND STABILITY}\par\vspace{9pt}
+{\sffamily\bfseries\fontsize{27}{30}\selectfont
+What can a movement\\measurement preserve?\par}
+\vspace{6pt}
+{\sffamily\large\color{mute}Robustness, sensitivity and error in controlled video experiments\par}
+\vspace{7pt}
+A camera moves during a reach. A useful score should hold steady across different views of that reach and still distinguish a slower reach from a faster one. If the two recorded signals become too similar, any rule that resists small changes in its input must lose some of the difference. This note computes how much can be lost, even with perfect training labels.
+
+\note{\textbf{One concrete limit.} On 12 synthetic frame transitions rendered under 12 conditions, a scalar rule that uses two existing flow summaries, has gain at most one and is exactly invariant across conditions can retain at most \textbf{3.69\%} of the clean reference contrast between the slowest and fastest transitions. Changing the representation, tolerance or gain changes this limit.}
+
+\sub{Three practical questions}
+\tagged{01} Can the instrument identify the target? Pages 2--4 turn paired interventions into a graph. A binding path explains the smallest achievable worst error. A conflicting cycle exposes a motor contrast the instrument cannot preserve.
+
+\tagged{02} Does the limit matter on data? Pages 5--6 audit archived synthetic measurements and fit a small calibration rule. The rule reduces the largest held-scene error while more than doubling the mean error relative to LabFlow.
+
+\tagged{03} What survives downstream? Pages 7--10 propagate support uncertainty into a speed quantile, bound variability across repetitions and distinguish stable from unstable coordination, spectral and topological summaries.
+
+\sub{Scope of evidence}
+The graph results are exact for the specified finite scalar problem. The numerical examples use synthetic data. The proposed workflow on page 11 requires independent recordings to assess transfer. The references and accompanying code on page 12 locate the mathematical ingredients and show how to rerun every example.
+
+\head{01\quad /\quad IDENTIFICATION}{First decide what must stay fixed}
+\pdfbookmark[1]{Identification}{ident}
+Let $x$ be the latent movement, $u$ the observation conditions, $y=O(x,u)$ the input available to a measurement rule $h$, and $f(x)$ the desired scalar. The input might be a full video or just two numbers computed from it. The distinction changes what is possible.
+
+\sub{Observation equivalence}
+For an attainable input $y$, let $F_y=\{f(x): O(x,u)=y\text{ for some }u\}$. With bounded targets and no regularity restrictions on a deterministic rule,
+\[
+ \inf_h\ \sup_{x,u}|h(O(x,u))-f(x)|
+   =\tfrac12\sup_y(\sup F_y-\inf F_y).
+\]
+Indeed, an output must be within the claimed radius of both extremes, taking limits if needed. The midpoint attains the bound on each set. Exact identification is equivalent to a single target value at every attainable input. If exact invariance is also required across selected pairs, first merge inputs connected by chains of equality constraints and take the range on each merged set.
+
+\tagged{Aliasing} At 24 samples/s the signals $\cos(2\pi\,6t)$ and $\cos(2\pi\,18t)$ coincide at every sample time $t=j/24$. Any estimator of their physical frequencies from these instantaneous samples alone incurs at least 6 Hz worst error. A known bandwidth restriction changes the admissible set.
+
+\tagged{Camera ambiguity} In a translation-only image model, observed displacement is the sum of body and camera terms. Adding a vector to one and subtracting it from the other leaves all observed displacements unchanged. A known static background or an independent camera estimate can fix this ambiguity.
+
+\sub{Observation error and motor variability}
+For a centered random reading $Y=X+E$, even independent Gaussian components with variances $v$ and $1-v$ give the same marginal law $N(0,1)$ for every $0<v<1$. A second synchronized reading $Y'=X+E'$ yields
+\[
+ \operatorname{Cov}(Y,Y')=\var(X)+\operatorname{Cov}(E,E')
+       +\operatorname{Cov}(X,E+E').
+\]
+Conditional mean-zero errors that are conditionally uncorrelated given $X$ identify the variance via this covariance. A shared tracking bias or camera artifact can violate the conditions. Two algorithms run on the same video may share both.
+
+\note{\textbf{Design choice.} Freeze movement and vary the observation process to test robustness. Freeze observation settings and vary movement to test sensitivity. A crop can change the visible-pixel target itself. Specify a common reference support before requiring invariance.}
+
+\head{02\quad /\quad FINITE RECOVERY}{A path certifies the minimum possible error}
+\pdfbookmark[1]{Finite recovery}{recovery}
+Each observation $i$ has a reference interval $[a_i,b_i]$, positive error scale $s_i$ and output $h_i$. Require small error against \emph{every} reference in the interval, so at radius $\epsilon$ the permissible outputs satisfy
+\[
+ L_i=b_i-\epsilon s_i\ \le h_i\le\ U_i=a_i+\epsilon s_i.
+\]
+An arc $i\to j$ with cost $c_{ij}$ requires $h_j-h_i\le c_{ij}$. Use both directions for absolute differences. Add zero-cost arcs both ways for identical inputs. Keep the tightest of repeated constraints. Missing arcs have infinite cost.
+
+\begin{thm}[Exact finite minimax radius]
+A negative directed cycle forbids every solution. Otherwise let $D_{ij}$ be minimum directed path cost, with $D_{ii}=0$ and $D_{ij}=+\infty$ if unreachable. The optimum is
+\[
+ \boxed{\displaystyle \epsilon_*=\max_{i,j:\,D_{ij}<\infty}
+    \frac{b_j-a_i-D_{ij}}{s_i+s_j}.}
+\]
+For every $\epsilon\ge\epsilon_*$, the componentwise smallest and largest compatible rules are
+\[
+ h_i^-=\max_j(L_j-D_{ij}),\qquad h_i^+=\min_j(U_j+D_{ji}).
+\]
+\end{thm}
+\begin{proof}
+Summing constraints along a path gives $h_j-h_i\le D_{ij}$. A negative cycle would force $0$ below a negative bound. Thus $L_j\le U_i+D_{ij}$ is necessary for every reachable pair, giving the displayed radius, nonnegative by the diagonal terms.
+
+When these inequalities hold, the diagonal terms and the inequalities place both envelopes inside their output intervals. For an arc $i\to k$, the triangle inequality $D_{ij}\le c_{ik}+D_{kj}$ gives $h_k^-\le h_i^-+c_{ik}$ after maximizing over $j$. The inequality $D_{jk}\le D_{ji}+c_{ik}$ gives the same conclusion for $h^+$. Every feasible rule lies between the envelopes by the path inequalities.
+\end{proof}
+\sub{Sensitivity to labels}
+If every interval endpoint changes by at most $\eta s_i$ with the graph fixed, each candidate ratio moves by at most $\eta$. The optimum therefore moves by at most $\eta$ as well. This guarantee does not apply when revised references also change the motor contrast arcs.
+
+\note{\textbf{Interpretation.} The worst path is an auditable reason an accuracy goal fails. The midpoint of the envelopes is a feasible training rule by convexity. Choosing arbitrary coordinates inside these envelopes can break a coupling constraint.}
+
+\head{03\quad /\quad SENSITIVITY}{How much motor contrast survives?}
+\pdfbookmark[1]{Joint feasibility}{sensitivity}
+Use the following arcs on observed inputs. Distances $d$ and the gain $K$ must be fixed in specified units. Multiplying the features by 100 without adjusting $K$ changes the question.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Requirement & Direction & Arc cost\\\midrule
+Input stability & Both & $K\,d(y_i,y_j)$\\
+Same-motion drift cap & Both & $\lambda$\\
+Retain fraction $\kappa$ of a gap $g>0$ & High to low & $-\kappa g$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use $g=f_{\rm high}-f_{\rm low}$ for a known reference. With uncertain references, $g=a_{\rm high}-b_{\rm low}>0$ preserves a fraction of the \emph{guaranteed minimum} gap. To cover every possible gap in a rectangular uncertainty set, use $b_{\rm high}-a_{\rm low}$ when the sign is known.
+
+\begin{prop}[Joint contrast limit]
+For a fixed error budget add a root $o$ with costs $c_{oi}=U_i$ and $c_{io}=-L_i$. Write each arc cost as $A_e-\kappa B_e$ with $B_e\ge0$. If $\kappa=0$ is feasible, the largest feasible $\kappa$ is
+\[
+ \kappa_*=\min_{C:\,B(C)>0}\frac{A(C)}{B(C)}
+\]
+over simple directed cycles, with sums along $C$ and empty minimum $+\infty$. Omit the root when only contrast and stability matter.
+\end{prop}
+\begin{proof}
+Cycle costs must be nonnegative. Conversely, add a temporary source with zero arcs to all vertices. In the absence of negative cycles its shortest distances satisfy all differences. Subtract the root value if present. The cycle inequalities give exactly the stated ratio.
+\end{proof}
+A single gap is limited by the existing shortest path from low to high divided by $g$. Several desired gaps can compete. Three readings all within one unit of each other can each support an isolated unit increase. Requiring the increases $1\to2$ and $2\to3$ together limits their common fraction to $1/2$.
+
+\tagged{A cycle in the data} In the audit on page 5, preserving 5\% of the clean gap between rocking at frame 45 and flapping at frame 105 requires a difference of 0.007143. Under exact invariance, two of their degraded views cap that same difference at 0.003554. The resulting cycle has negative cost.
+
+\note{\textbf{Design implication.} With affine arc budgets, the feasible region in $(K,\lambda,\kappa,\epsilon)$ is polyhedral because every cycle gives a linear inequality. A frontier makes the cost of robustness visible before training a complex estimator.}
+
+\head{04\quad /\quad SYNTHETIC AUDIT}{When two flow summaries collide}
+\pdfbookmark[1]{Synthetic audit}{audit}
+Each row of this audit represents a pair of frames. We reused 12 transitions from three synthetic scenes, each under a clean condition and 11 interventions. Each input contains DIS, LabFlow or both PRISM estimates of the 75th percentile of pixel speed. The fixed target is the \emph{clean} surface-flow percentile for that transition, scaled by its clean mask height and frame rate. This changes the estimand from the archived per-condition support. All outputs use visible mask heights per second.
+
+Set $K=1$, $d=\ell_\infty$ and $s_i=1$. The left panel minimizes the worst error. The right panel separately maximizes the retained clean contrast between the slowest and fastest reference transitions, without an error cap. Each curve uses all 144 inputs.
+\begin{center}
+\includegraphics[width=.98\linewidth]{limits.pdf}
+\end{center}
+\tagged{A four-node certificate} With both inputs and $\lambda=0.020$, the worst path goes from the clean flapping transition at frame 15 to compression and then exposure on the combined scene at frame 75, ending with sensor noise on rocking at frame 75. Its three costs sum to
+\[
+ 0.002689+0.020000+0.006595\approx0.029284.
+\]
+The endpoints have reference gap $0.177855$. Half the excess is $0.07429$ after rounding with full precision. Both envelopes attain it. At zero drift all edge costs scale with $K$, so doubling the gain doubles the extreme contrast limit to $7.38\%$.
+
+\note{With both features, moving from $\lambda=0$ to $0.020$ raises the best extreme contrast fraction from $3.69\%$ to $27.71\%$. Asking for all 66 ordered clean gaps together lowers these limits to $1.63\%$ and $27.17\%$. These restrictions apply to the chosen inputs and gain. Richer image features may separate the conflicting views.}
+
+\head{05\quad /\quad LEARNING}{Does a feasible rule transfer?}
+\pdfbookmark[1]{Learning and transfer}{transfer}
+Let $h_i=(h_i^-+h_i^+)/2$ at the optimal training radius with all metric arcs present. For a new input $z$, use the midpoint of two Lipschitz extensions,
+\[
+ H(z)=\tfrac12\left[\max_i\{h_i-Kd(z,y_i)\}
+                 +\min_i\{h_i+Kd(z,y_i)\}\right].
+\]
+Each argument is $K$-Lipschitz by the triangle inequality. Finite maxima, minima and their midpoint preserve the bound. At each training input both terms in brackets equal its fitted value. No analogous guarantee enforces same-motion drift for unseen pairs unless additional coverage assumptions hold.
+
+\sub{Three held-scene folds}
+We withheld one entire scene at a time, trained on the other 96 paired inputs and predicted all 48 held inputs. The fitted rule used both flow summaries, with no contrast arcs. The table pools predictions from the three folds. Drift is the largest range across conditions for a single held transition. Units are visible heights/s.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & Mean abs. error & Worst & Drift & Gap\\\midrule
+DIS & 0.06086 & 0.42407 & 0.42285 & 0.05942\\
+LabFlow & \textbf{0.02607} & 0.13244 & 0.12984 & 0.06351\\
+Fit, exact invariance & 0.06402 & \textbf{0.11589} & \textbf{0.04920} & 0.01274\\
+Fit, $\lambda=0.020$ & 0.05692 & 0.12133 & 0.08134 & 0.02241\\
+Fit, unrestricted drift & 0.05013 & 0.12716 & 0.08917 & 0.03184\\\bottomrule
+\end{tabular}
+\end{center}
+Gap is the mean absolute difference across the 18 clean, within-scene pairs of transitions. The reference gap averages 0.06345. Exact training invariance compresses that to 0.01274. It improves the worst error and drift relative to LabFlow, while increasing mean absolute error by a factor of 2.46.
+
+\sub{What would support extrapolation?}
+If every new input and reference $(z,f)$ has a training neighbor $(y_i,f_i)$ satisfying $d(z,y_i)\le r$ and $|f-f_i|\le q$, then $|H(z)-f|\le Kr+\epsilon_*+q$ for exact labels with unit scales. The second condition generally needs independent evidence. Input similarity alone cannot supply it.
+
+\note{The folds isolate calibration training only. The existing flow systems and the three synthetic scenes come from the same project. These descriptive comparisons cannot establish accuracy on new participants.}
+
+\head{06\quad /\quad FROM FLOW TO A SCALAR}{A sharp quantile bound with missing pixels}
+\pdfbookmark[1]{Flow quantiles}{quantiles}
+A small mean endpoint error may hide a large error on the pixels determining a percentile. Suppose $n$ reported speeds have nonnegative intervals $[\ell_i,u_i]$. Exactly $d$ reported pixels are spurious. Of those remaining, at most $k$ intervals can fail. Another $r$ reference pixels are hidden. Their identities are unknown. Assume arbitrary nonnegative speeds on exceptions and a positive target count $N=n-d+r$.
+
+\begin{thm}[Changing support]
+Set $m=n-d-k\ge0$. Form two sorted lists of length $N$ using order statistics of the original $n$ lower and upper endpoints,
+\[
+ \mathcal L=(\underbrace{0,\ldots,0}_{k+r},\ell_{(1)},\ldots,\ell_{(m)}),
+ \qquad
+ \mathcal U=(u_{(d+k+1)},\ldots,u_{(n)},\underbrace{\infty,\ldots,\infty}_{k+r}).
+\]
+For the linearly interpolated quantile $Q_p$ at zero-based rank $t=(N-1)p$, its sharp lower and upper limits are $Q_p(\mathcal L)$ and $Q_p(\mathcal U)$. The upper limit is finite exactly when $\lceil t\rceil<m$ for finite endpoints.
+\end{thm}
+\begin{proof}
+At least $m$ observations obey their intervals. To minimize each order statistic simultaneously, retain the $m$ smallest lower endpoints and set every exception to zero. For the upper bound retain the $m$ largest upper endpoints and let the rest grow arbitrarily large. Either assignment can allocate the discarded observations between the $d$ spurious and $k$ corrupted pixels. Monotone interpolation preserves the extrema.
+\end{proof}
+\tagged{Example} Speeds $0.1,0.2,\ldots,1.0$ with exact inlier intervals and $d=k=r=1$ give a p75 range of $[0.575,0.975]$. A second hidden pixel makes the upper limit infinite. A physical speed cap could replace infinity if independently justified.
+
+\sub{Connecting the bound to optical flow}
+If residual displacement error is bounded by $e_i$ pixels and the true product of height and elapsed time is in $[D_-,D_+]$ with $D_->0$, use
+\[
+ \ell_i=(\norm{\hat v_i}-e_i)_+/D_+,\qquad
+ u_i=(\norm{\hat v_i}+e_i)/D_- .
+\]
+Here $\hat v_i$ is displacement in the same camera basis. Include registration uncertainty in $e_i$. Pixel retention and forward--backward consistency alone do not establish the counts or radii. If counts are only bounded, take the union over feasible counts.
+
+\head{07\quad /\quad REPEATED MOVEMENTS}{How much trial variation is unavoidable?}
+\pdfbookmark[1]{Variability across repetitions}{variance}
+Consider $R$ repetitions of the same task, with target values $x_r$. For each repetition, intersect all justified reference intervals from simultaneous views to obtain $[l_r,u_r]$. An empty intersection falsifies the combined assumptions about support, calibration or synchronization. With no justified shared structure beyond the intervals, the conservative feasible set is their Cartesian product.
+
+\begin{prop}[Sharp finite-repetition variance range]
+Define population-denominator variance $V(x)=R^{-1}\sum_r(x_r-\bar x)^2$. Then
+\[
+ \begin{aligned}
+ \min_x V(x)&=\min_{c\in\R}R^{-1}\sum_r
+       \operatorname{dist}(c,[l_r,u_r])^2,\\
+ \max_x V(x)&=\max_{v_r\in\{l_r,u_r\}}V(v).
+ \end{aligned}
+\]
+A minimizing $c$ solves $c=R^{-1}\sum_r\operatorname{clip}(c,l_r,u_r)$. Multiply both bounds by $R/(R-1)$ for sample variance.
+\end{prop}
+\begin{proof}
+Minimizing the squared distance to a common center gives $V(x)$. Joint minimization over $c$ and the coordinates allows projection of each coordinate onto its interval. Differentiating the resulting convex function yields the stated equation. For the maximum, convexity of $V$ in each coordinate permits moving that coordinate to an endpoint without lowering the objective. Repeat over all coordinates.
+\end{proof}
+
+\tagged{Example} With three centered movement intervals $[-1,0]$, $[0,1]$, $[1,2]$, compatible variances range from $1/6$ to $14/9$. The minimum occurs at $(0,1/2,1)$. The maximum occurs, for example, at $(-1,0,2)$. Thus no constant trajectory summary can explain all three observations under these error bounds.
+
+\sub{Separating sources responsibly}
+A positive lower bound establishes change in the specified reference quantity. It can include fatigue, deliberate changes, scale variation or unmodeled timing shifts. A claim about intrinsic motor noise needs a design controlling those sources. When all intervals overlap, zero variance remains possible.
+
+\note{\textbf{Uncertainty type matters.} Deterministic intervals and simultaneous statistical coverage have different interpretations. Separate 95\% marginal intervals do not guarantee 95\% joint coverage across views, frames or repetitions.}
+
+\head{08\quad /\quad TIME SERIES}{Three summaries, three stability conditions}
+\pdfbookmark[1]{Frequency and coordination}{spectra}
+Let $x,y$ be synchronized real traces on $n$ common time points. Write $\rms{x}=(n^{-1}\sum x_i^2)^{1/2}$ and $P$ for mean removal. Let the RMS uncertainties be $\delta_x,\delta_y$. A pointwise error vector of bounds $e$ supplies $\delta=\rms e$. Interpolation across gaps needs its own uncertainty allowance.
+
+\sub{Variation}
+The population standard deviation $\sigma_x=\rms{Px}$ changes by at most $\delta_x$ because $P$ is a contraction. Squaring gives the variance interval
+\[
+ [(\sigma_x-\delta_x)_+^2,\ (\sigma_x+\delta_x)^2].
+\]
+This is a deterministic consequence of the signal norm. Temporal ordering and phase are absent from the variance.
+
+\sub{Signed coordination}
+If $\sigma_x>\delta_x$ and $\sigma_y>\delta_y$, let $\theta=\arccos\rho(x,y)$, where $\rho$ is Pearson correlation. Set $\phi=\arcsin(\delta_x/\sigma_x)+\arcsin(\delta_y/\sigma_y)$. Then
+\[
+ \rho_{\rm true}\in
+ [\cos(\min(\pi,\theta+\phi)),\ \cos(\max(0,\theta-\phi))].
+\]
+The centered error balls subtend half-angles bounded by the two arcsines, by the right triangles to tangent rays. Apply the spherical triangle inequality and monotonicity of cosine. If a ball reaches zero, a constant trace may be admissible and its correlation undefined. Use the signed quantity when opposite phase matters.
+
+\sub{Dominant grid frequency}
+For uniformly sampled data, decompose the centered trace into orthogonal real Fourier subspaces indexed by distinct positive bins, with Nyquist a singleton when present. Let $A_1>A_2$ be the largest two RMS projection lengths. The exact RMS distance to a tie is
+\[
+ \boxed{r_{\rm tie}=(A_1-A_2)/\sqrt 2.}
+\]
+To tie the leader with a competitor, changes in their lengths must together span the gap. Their squared changes sum to at most the squared perturbation by orthogonality. Equality holds by moving the two largest lengths to their midpoint along their original directions, choosing any unit direction in a zero subspace.
+
+\note{With $n=96$, $x_j=\cos(2\pi 6j/n)+0.8\sin(2\pi 8j/n)$ has $r_{\rm tie}=0.1$. Moving both coefficients to $0.9$ attains a tie. This certifies the winning discrete bin only. Off-grid frequency, harmonic identity and aliasing require additional analysis.}
+
+\head{09\quad /\quad SHAPE OF A TRACE}{When does a persistent loop survive?}
+\pdfbookmark[1]{Persistent loops}{topology}
+Fix window size $m$, integer lag $l$ and identical valid starts. For each start $i$ define a centered delay vector
+\[
+ w_i(x)=m^{-1/2}P_m(x_i,x_{i+l},\ldots,x_{i+(m-1)l})^\top.
+\]
+Here $P_m$ removes that window's mean. Use Euclidean distances, a Vietoris--Rips filtration with diameter parameter, and first homology over $\mathbb F_2$. Let $M(x)$ be the longest $H_1$ lifetime, zero for an empty diagram.
+
+\begin{prop}[Lifetime stability]
+For equal-length traces, let $e=\max_i\norm{w_i(x)-w_i(z)}$ and define
+\[
+ \Delta=\max_{i,j}\left|\norm{w_i(x)-w_j(x)}-\norm{w_i(z)-w_j(z)}\right|.
+\]
+Then
+\[
+ |M(x)-M(z)|\le 2\Delta\le4e\le4\sqrt{n/m}\,\rms{x-z}.
+\]
+\end{prop}
+\begin{proof}
+Every simplex diameter changes by at most $\Delta$. The two filtrations on the same indexed vertices thus interleave within $\Delta$, so their persistence diagrams are within bottleneck distance $\Delta$ by persistence stability. Matched lifetimes differ by at most $2\Delta$. A feature matched to the diagonal already has lifetime at most $2\Delta$. The triangle inequality gives $\Delta\le2e$, and a centered subvector has Euclidean norm bounded by that of the entire error vector.
+\end{proof}
+If each vector is additionally normalized to unit length, let $r=\min_i\norm{w_i(x)}$. For $e<r$, the normalized displacement is at most $2e/r$ by adding and subtracting $w_i(z)/\norm{w_i(x)}$. This gives $8e/r$ as a lifetime bound. Near-zero windows require an explicit exclusion rule or a separate uncertainty analysis.
+
+\tagged{Numerical check} Over 96 samples, add $0.03\cos(2\pi 11j/96)$ to $\sin(2\pi 6j/96)$. With $m=16$, $l=1$ and no unit normalization, the longest lifetime changes from $1.03066$ to $1.02317$. The distortion and RMS bounds are $0.08820$ and $0.20785$.
+
+\note{Unit normalization makes a trace and a scaled copy with $10^{-4}$ times the amplitude indistinguishable. A long loop can coexist with negligible movement. Report physical amplitude, window scale and recurrence separately.}
+
+\head{10\quad /\quad EXPERIMENT DESIGN}{A measurement must pass several tests}
+\pdfbookmark[1]{Experiment design}{protocol}
+\sub{Prespecify the quantities}
+Use separate targets for residual surface flow, movement intensity, trial variance, bilateral coordination, frequency and loop lifetime. Record units, reference basis, support, cadence, alignment and exclusions. State which interventions should leave each target unchanged. For example, time scaling is a nuisance for a phase-indexed shape comparison and a real intervention for cadence.
+
+\sub{Build a crossed design}
+Render the same trajectory under controlled camera motion, illumination, blur, compression and occlusion. Render different trajectories under identical settings and matched random seeds. Vary amplitude, dwell time and phase independently. Include collisions intentionally, such as a still subject and a moving camera, phase reversal and oscillations near the sampling limit. Assign all views of a movement to one fold.
+
+\sub{Use simultaneous budgets}
+For target $q$, choose an acceptable tolerance $s_q>0$ in that target's units. Given scalar optimal errors $\epsilon_q^*$ in physical units, the optimal worst normalized error for \emph{independent output rules} is
+\[
+ \min_{h_1,\ldots,h_Q}\max_q E_q(h_q)/s_q
+   =\max_q\epsilon_q^*/s_q .
+\]
+Every joint fit must incur each scalar minimum. Taking the independent minimizers attains the maximum of these minima. If outputs must come from one reconstructed trace, this expression becomes a lower bound. A trace cannot have both zero variance and a positive unnormalized loop lifetime, even when each summary can be fitted separately. Recompute all summaries from the reconstructed trace.
+
+\sub{Challenge the result on independent recordings}
+Collect repeated actions with synchronized, independently calibrated reference measurements and explicit uncertainty. Match reference markers to the intended anatomical points. Projected joint motion and dense visible-surface motion require different references. Estimate systematic offsets and repeated-measure disagreement separately. Freeze settings before testing unseen people, sessions and devices.
+
+\note{\textbf{Decision rule.} Flag incompatible intervals, negative cycles and unstable frequencies. Report coverage alongside conditional errors and examine the excluded cases. Use participant-level resampling when people are the independent units. Avoid ranking rules on a single pooled score if they trade accuracy for suppression of real change.}
+
+\head{11\quad /\quad PROVENANCE}{What is established and what is proposed}
+\pdfbookmark[1]{References and reproducibility}{sources}
+This note combines established mathematical tools into a finite measurement audit. Its proposed use is to supply a numerical limit, an explicit conflicting example and a training baseline for each controlled design. Establishing methodological novelty would require a broader review and external comparisons.
+
+\sub{Mathematical context}
+{\small
+\tagged{Constraints} Dechter, Meiri and Pearl (1991), \href{https://doi.org/10.1016/0004-3702(91)90006-6}{Temporal constraint networks}, develop interval constraints on differences. McShane (1934), \href{https://doi.org/10.1090/S0002-9904-1934-05978-0}{Extension of range of functions}, underlies the scalar extension. Kyng et al. (2015), \href{https://proceedings.mlr.press/v40/Kyng15.html}{Algorithms for Lipschitz Learning on Graphs}, study graph regression and extension. The contrast ratio is related to the \href{https://arxiv.org/abs/1704.08122}{minimum cost-to-time cycle problem} studied by Bringmann, Hansen and Krinninger (2017).
+
+\tagged{Invariance} Mahajan, Tople and Sharma (2021), \href{https://proceedings.mlr.press/v139/mahajan21b.html}{Domain Generalization using Causal Matching}, motivate matching the same object under interventions. Zhao et al. (2019), \href{https://proceedings.mlr.press/v97/zhao19a.html}{On Learning Invariant Representations for Domain Adaptation}, analyze distributional tradeoffs. Here individual contrasts are explicit signed constraints on paired observations.
+
+\tagged{Topology} Perea and Harer (2015), \href{https://doi.org/10.1007/s10208-014-9206-z}{Sliding Windows and Persistence}, study delay embeddings for periodic signals. Chazal, de Silva and Oudot, \href{https://doi.org/10.1007/s10711-013-9937-z}{Persistence stability for geometric complexes}, supply the stability framework for page 10.
+\par}
+
+\sub{Computational record}
+The enclosed \texttt{input\_prism.csv} copies the synthetic \texttt{evidence/prism.csv} previously generated by \texttt{labflow/prism\_check.py}. It contains 288 rows, two backend estimates per input. Frames 15, 45, 75 and 105 start pairs at 24 frames/s in each of three scenes. No human recordings enter this audit.
+
+Run \texttt{python study.py} to rebuild the figure, frontier, witness paths and held-scene tables. Run \texttt{python verify.py} to compare the closed-form solver to independent linear programming on 120 seeded random designs, enumerate support extremes for small examples and check the signal bounds. The largest absolute objective discrepancy was $1.34\times10^{-15}$ or less. See \texttt{README.md} for inputs and tolerances.
+
+\note{A lower bound on one restricted representation is a reason to test richer measurements. It cannot certify universal failure or success of an optical-flow system.}
+\end{document}

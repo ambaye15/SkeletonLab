@@ -1,0 +1,3 @@
+-r requirements.txt
+OpenEXR==3.5.5
+oidn==0.2.1

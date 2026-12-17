@@ -1,0 +1,25 @@
+{
+  "trials": 100,
+  "participants": 10,
+  "mean_scores": {
+    "sine_rmse": 0.07626316576678166,
+    "sine_speed_rmse": 0.6855771758602549,
+    "sine_energy": 0.07626316576678166,
+    "min_jerk_rmse": 0.07967428515885033,
+    "min_jerk_speed_rmse": 0.7308689569947882,
+    "min_jerk_energy": 0.07967428515885035,
+    "learned_rmse": 0.07001704657638755,
+    "learned_speed_rmse": 0.6331416632446303,
+    "learned_energy": 0.07001704657638755,
+    "sampled_energy": 0.051402489090410376,
+    "empirical_energy": 0.051198405130061964,
+    "empirical_mean_rmse": 0.07001309015432798,
+    "duration_mae_s": 0.35265780777444977,
+    "peak_mae_deg": 9.047035293594368
+  },
+  "wins_energy_vs_empirical": 3,
+  "wins_rmse_vs_sine": 7,
+  "wins_energy_vs_sine": 10,
+  "wins_rmse_vs_min_jerk": 7,
+  "wins_energy_vs_min_jerk": 10
+}

@@ -1,0 +1,78 @@
+{
+  "LP_cases": 120,
+  "max_LP_discrepancy": 1.3322676295501878e-15,
+  "joint_contrast_caps": [
+    0.01629862060508458,
+    0.2717023847872042,
+    0.2717143219560967
+  ],
+  "infeasible_5pct_zero_drift": [
+    {
+      "source": [
+        "rock",
+        45,
+        "clean"
+      ],
+      "dest": [
+        "flap",
+        105,
+        "clean"
+      ],
+      "cost": -0.00714307308143963
+    },
+    {
+      "source": [
+        "flap",
+        105,
+        "clean"
+      ],
+      "dest": [
+        "flap",
+        105,
+        "shadow"
+      ],
+      "cost": 0.0
+    },
+    {
+      "source": [
+        "flap",
+        105,
+        "shadow"
+      ],
+      "dest": [
+        "rock",
+        45,
+        "compound"
+      ],
+      "cost": 0.003554060531283154
+    },
+    {
+      "source": [
+        "rock",
+        45,
+        "compound"
+      ],
+      "dest": [
+        "rock",
+        45,
+        "clean"
+      ],
+      "cost": 0.0
+    }
+  ],
+  "observed_10_spurious1_hidden1_corrupt1": [
+    0.575,
+    0.975
+  ],
+  "variance_bounds": [
+    0.16666666666666666,
+    1.5555555555555556
+  ],
+  "tie_radius": 0.10000000000000003,
+  "H1": [
+    1.030663639307022,
+    1.0231739282608032
+  ],
+  "H1_distortion_bound": 0.08819643908329973,
+  "H1_RMS_bound": 0.20784609690826517
+}

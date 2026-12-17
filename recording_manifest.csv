@@ -1,0 +1,1 @@
+participant_code,session_code,site_code,trial_code,activity,repetition,view_code,device_code,split,video_path,mask_path,reference_path,reference_type,reference_units,clock_path,calibration_path,start_s,stop_s,reference_selected,reference_available,mask_available,identity_verified,failure_reason

@@ -1,0 +1,13 @@
+{
+  "participants": 10,
+  "paired_passes": 10,
+  "passed": {
+    "sine": 10,
+    "learned": 10
+  },
+  "mean_rmse": {
+    "sine": 0.07541847783699321,
+    "learned": 0.07000643744971931
+  },
+  "wins": 7
+}
