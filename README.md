@@ -2,7 +2,19 @@
 
 A controlled environment for measuring repeated movement. Generate a physical trajectory once, change the recording conditions, and compare what an estimator sees with the projected motion of the visible body surface.
 
-[![Synchronized flapping trial with frontal and lateral views](media/joint-preview.jpg)](media/Skeleton_Lab_Joint_Views.mp4)
+## Interactive demo
+
+[![Five stages of a simulated walk, overlaid with the measured joint projections](docs/assets/walk.webp)](DEMO.md)
+
+**[Open the demo guide](DEMO.md)** · [Publish on GitHub Pages](DEMO.md#publish-from-the-main-branch) · [Study report](Skeleton_Lab_Study.pdf)
+
+Replay the same movement in five recording conditions. Compare Adaptive and prepared DIS against the simulated intensity, then inspect individual optical flow vectors in a separate view. Search 60 activities, view synchronized regional traces and export data. The site includes the original confirmation study, the everyday benchmark, the error decomposition and six videos.
+
+Open `docs/index.html` locally, or serve the site and visit [localhost](http://127.0.0.1:8000/).
+
+```sh
+python -m http.server 8000 --directory docs --bind 127.0.0.1
+```
 
 ## Everyday activities
 

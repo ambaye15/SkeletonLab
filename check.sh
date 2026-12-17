@@ -5,6 +5,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 python -m unittest dynamics_study.tests dynamics_study.test_topo dense.tests human.tests human.vicon.tests
 python -m unittest discover -s transfer -t .
 python -m unittest discover -s everyday -t .
+python -m tools.check_demo
 scratch=$(mktemp -d)
 trap 'rm -r "$scratch"' EXIT
 cp -R theory "$scratch/"

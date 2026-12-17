@@ -1,0 +1,61 @@
+task,title,family,posture,description,props,mixable
+flap,Hand flapping,Reference patterns,stand,Alternating components of repeated arm and wrist motion.,False,True
+rock,Seated rocking,Reference patterns,sit,Recurrent trunk flexion and extension while seated.,False,True
+both,Flapping and rocking,Reference patterns,sit,Hand movements over a slower trunk rhythm.,False,True
+seated_flap,Seated flapping,Reference patterns,sit,The standing arm program with seated support.,False,True
+wave,Wave hello,Communication,stand,"Lift one hand, wave at the elbow and wrist, then lower it.",False,True
+point,Indicate a direction,Communication,stand,Turn toward one side and extend an arm in that direction.,False,True
+nod,Nod in agreement,Communication,sit,Dip the head twice and give a smaller follow-up nod.,False,True
+shake_head,Shake head no,Communication,sit,Turn the head from side to side with a diminishing sweep.,False,True
+look_around,Look around,Communication,stand,Scan both sides with the head leading the torso.,False,True
+shrug,Palms-up shrug,Communication,stand,Turn both palms up and tilt the head in a questioning gesture.,False,True
+clap,Applaud,Communication,stand,Bring the hands together in a short series of clapping motions.,False,True
+explain,Explain with both hands,Communication,sit,Alternate hand gestures and open both hands to emphasize a point.,False,True
+beckon,Beckon,Communication,stand,Reach with one palm up and draw the hand inward twice.,False,True
+stop_signal,Signal stop,Communication,stand,Raise one palm forward and hold it out briefly.,False,True
+rub_hands,Rub hands together,Self-care,stand,Bring the palms close and slide them past one another.,False,True
+scratch_head,Scratch the side of the head,Self-care,stand,Raise the hand toward the hairline for two short bouts of scratching.,False,True
+touch_cheek,Hand to cheek,Self-care,sit,Bring one hand alongside the cheek and incline the head toward it.,False,True
+cover_yawn,Cover a yawn,Self-care,sit,Tilt the head back and bring a hand in front of the mouth.,False,True
+wipe_brow,Wipe the brow,Self-care,stand,Sweep one hand across the forehead and back toward the temple.,False,True
+overhead_stretch,Reach overhead,Stretching,stand,Lift both arms above the head and lengthen the reach before lowering.,False,True
+side_stretch,Side stretch,Stretching,stand,"Lift one arm and lean away from it, then straighten before lowering.",False,True
+shoulder_circles,Small arm circles,Stretching,stand,Extend both arms out to the sides and trace small circles.,False,True
+quiet_sit,Sit quietly,Quiet posture,sit,Settle the forearms toward the lap and briefly glance down.,False,True
+quiet_stand,Stand quietly,Quiet posture,stand,Make small postural adjustments and a brief sideways glance.,False,True
+drink,Drink from a tumbler,Kitchen,sit,"Lift a tumbler, tip the rim for a sip and lower it to the table.",True,False
+eat,Eat with a spoon,Kitchen,sit,"Scoop food from a bowl, bring the spoon toward the mouth and return it.",True,False
+stir,Stir a bowl,Kitchen,sit,Move a spoon around the inside of a bowl while the other hand rests nearby.,True,False
+pour,Tip a bottle,Kitchen,stand,"Lift a bottle and bring its neck over a cup, then return it upright.",True,False
+wipe,Wipe the counter,Household,stand,Slide a folded cleaning cloth across overlapping arcs of the counter.,True,False
+type,Type on a keyboard,Desk,sit,Alternate hand taps and small lateral shifts over a compact keyboard.,True,False
+write,Write on a pad,Desk,sit,Follow two rows of short pen strokes with a lifted return between rows.,True,False
+draw,Draw on paper,Desk,sit,Trace an oval on a sketch pad while shifting the wrist and forearm.,True,False
+mouse,Use a computer mouse,Desk,sit,"Slide a mouse across the pad, pause, click and reposition.",True,False
+read,Read an open book,Desk,sit,Lift a book in both hands and scan the facing pages.,True,False
+phone,Check a phone,Desk,sit,"Raise a phone with one hand, inspect the screen and lower it.",True,False
+pick_place,Move a block,Desk,sit,"Reach for a small block, lift it across the desk and release it on another mat.",True,False
+brush_teeth,Brush teeth,Grooming,stand,Lift a toothbrush and make short alternating strokes near the mouth.,True,False
+brush_hair,Brush hair,Grooming,stand,Lift a brush and make several passes along the side of the head.,True,False
+drum_pads,Play two drum pads,Play,sit,Alternate short mallet strokes on two tabletop percussion pads.,True,False
+gamepad,Steer with a gamepad,Play,sit,"Hold the controller with both hands, then tilt and turn it through successive bends.",True,False
+maraca,Shake a maraca,Play,sit,"Raise a hand shaker, play two rhythmic bursts and lower it.",True,False
+stack_blocks,Build a block tower,Play,sit,"Grasp a toy brick, carry it over two smaller bricks and release it on top.",True,False
+walk,Walk forward,Walking,stand,Take six alternating steps and bring the feet level.,False,False
+walk_slow,Walk slowly,Walking,stand,Take four short steps with a longer transfer of weight.,False,False
+walk_brisk,Walk briskly,Walking,stand,Take eight quick steps with a stronger arm swing.,False,False
+walk_stop,"Walk, pause and resume",Walking,stand,"Settle onto both feet midway, then take another pair of steps.",False,False
+walk_back,Walk backward,Walking,stand,Step backward cautiously with a short stride.,False,False
+march,March in place,Walking,stand,Lift alternate knees with a reciprocal arm swing.,False,False
+sidestep,Step sideways and return,Walking,stand,"Lead with one foot and draw the other alongside, then reverse.",False,False
+knee_lift,Lift one knee,Balance,stand,"Transfer weight, raise one knee, hold briefly and lower the foot.",False,False
+foot_tap,Tap a foot forward,Balance,stand,Place one foot forward and bring it back twice.,False,False
+weight_shift,Shift weight sideways,Balance,stand,Transfer weight from foot to foot while both soles stay planted.,False,False
+squat,Squat and rise,Bending,stand,Bend both knees and extend the arms forward for balance.,False,False
+bob,Shallow knee bends,Bending,stand,Make three shallow dips of varying depth.,False,False
+pickup,Reach down and lift,Bending,stand,Mime picking up a light item at shin height and lifting it toward the torso.,False,False
+hip_hinge,Bend forward,Bending,stand,Lean the trunk forward over softened knees and straighten again.,False,False
+stand_up,Stand up from a chair,Chair transfers,transfer,"Lean forward, transfer weight onto both feet and rise.",False,False
+sit_down,Sit down on a chair,Chair transfers,transfer,"Bend both knees, move the hips back and settle on the seat.",False,False
+rise_sit,Stand and sit again,Chair transfers,transfer,"Stand up, pause briefly and return to the chair.",False,False
+sit_rise,Sit and stand again,Chair transfers,transfer,"Lower onto the chair, pause briefly and stand up.",False,False

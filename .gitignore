@@ -44,3 +44,7 @@ local_check/
 !/study_v2/*.npz
 !/dense/weights.npz
 !/transfer/results/*.npz
+!/docs/assets/clips/*.mp4
+!/docs/assets/videos/*.mp4
+!/docs/assets/data/
+!/docs/assets/data/*

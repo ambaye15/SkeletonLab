@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Skeleton Lab · Interactive movement measurement</title>
+<meta name="description" content="Compare simulated movement, optical flow and the Adaptive intensity estimator. Replay 60 activities and inspect the synthetic benchmark, methods and limitations.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/sheets/trials-both-clean.webp" as="image">
+<link rel="preload" href="assets/sheets/trials-both-sensor.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/trials.js"></script>
+<script defer src="assets/dense.js"></script>
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/metrics.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to demo</a>
+<header><div class="wrap top">
+<a class="logo" href="#home"><img src="logo.svg" width="38" height="38" alt="">Skeleton Lab</a>
+<nav id="nav" aria-label="Sections"><a href="#demo">Demo</a><a href="#activities">Activities</a><a href="#results">Benchmarks</a><a href="#methods">Methods</a><a href="#videos">Videos</a></nav>
+<a class="btn small dark start" href="#quickstart"><i data-icon="terminal"></i>Quickstart</a>
+<button class="iconbtn" id="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><i data-icon="menu"></i></button>
+</div></header>
+<main id="home">
+<section class="wrap hero" aria-labelledby="title">
+ <div>
+   <div class="eyebrow"><i data-icon="activity"></i> Movement measurement</div>
+   <h1 id="title">Skeleton Lab</h1>
+   <p>Simulate human movement and test how accurately optical flow measures it under noise.</p>
+   <div class="row actions"><a class="btn primary" href="#demo" id="run"><i data-icon="play"></i>Play demo</a><a class="btn" href="#activities"><i data-icon="grid"></i>Browse 60 activities</a></div>
+ </div>
+ <figure class="walk"><img src="assets/walk.webp" alt="Five simulated walking poses with the joints and sampled body surface shown in violet. The orange line follows the right wrist." width="1500" height="687">
+ <figcaption aria-label="Time in the brisk walk trial"><span>1.00 s</span><span>1.25 s</span><span>1.50 s</span><span>1.75 s</span><span>2.00 s</span></figcaption></figure>
+</section>
+<noscript>This interactive page needs JavaScript. You can still read the methods and download the study below.</noscript>
+<section id="demo" class="wrap anchor" aria-label="Interactive measurement demo">
+ <div class="instrument">
+  <p class="loading" role="status" id="loading">Loading the simulated trial…</p>
+  <div class="toolbar">
+   <div class="tabs" role="group" aria-label="Measurement">
+    <button id="intensityTab" aria-pressed="true"><i data-icon="activity"></i>Adaptive estimator</button>
+    <button id="flowTab" aria-pressed="false"><i data-icon="flow"></i>Optical flow</button>
+   </div>
+   <div class="selectors">
+    <label class="select"><i data-icon="person"></i><select id="task" aria-label="Demo movement"></select></label>
+    <label class="select"><i data-icon="settings"></i><select id="view" aria-label="Recording condition"></select></label>
+   </div>
+  </div>
+  <div id="intensityPanel" class="intensity pane">
+   <div class="images">
+    <figure><canvas id="clean" width="480" height="480" aria-label="Unperturbed synthetic image"></canvas><figcaption>Clean render</figcaption></figure>
+    <figure><canvas id="observed" width="480" height="480" aria-label="Simulated recording after the selected disturbance"></canvas><figcaption>Observed video</figcaption></figure>
+   </div>
+   <div class="chart-area">
+    <div class="spread"><h2>Movement intensity</h2><span class="unit">Body heights/s</span></div>
+    <div class="legend" id="legend" aria-label="Show or hide traces"></div>
+    <canvas id="plot" class="plot" aria-label="Reference, Adaptive and prepared DIS intensity estimates over time. Use the timeline to examine values."></canvas>
+    <div class="scores" id="intScores"></div>
+   </div>
+  </div>
+  <div id="flowPanel" hidden class="pane">
+   <div class="flowGrid">
+    <figure><canvas id="flow0" width="640" height="640" aria-label="Projected mesh displacement"></canvas><figcaption>Reference</figcaption></figure>
+    <figure><canvas id="flow1" width="640" height="640" aria-label="Stock DIS displacement"></canvas><figcaption>Stock DIS</figcaption></figure>
+    <figure><canvas id="flow2" width="640" height="640" aria-label="Learned blend displacement"></canvas><figcaption>Learned blend</figcaption></figure>
+   </div>
+   <div class="scores" id="flowScores"></div>
+  </div>
+  <div class="controls">
+   <div class="transport row"><button class="play" id="play" aria-label="Play demo"><i data-icon="play"></i></button><button id="back" class="iconbtn" aria-label="Previous frame"><i data-icon="prev"></i></button><button id="forward" class="iconbtn" aria-label="Next frame"><i data-icon="next"></i></button></div>
+   <span class="clock" id="clock">1.50 / 5.00 s</span>
+   <input id="time" type="range" min="0" max="59" step="1" value="18" aria-label="Frame in demo">
+   <div class="row settings">
+    <label class="select tiny"><select id="speed" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    <label class="toggle" id="maskCtl"><input type="checkbox" id="mask">Mask</label>
+    <label class="toggle" hidden id="gainCtl"><input type="checkbox" id="gain" checked>4× vectors</label>
+    <button class="iconbtn" id="save" aria-label="Download this trial as CSV" title="Download this trial as CSV"><i data-icon="download"></i></button>
+   </div>
+  </div>
+ </div>
+ <div class="footnote"><i data-icon="info"></i><div><p id="context"></p><p id="extra"></p></div></div>
+ <details class="readout"><summary>How to read this demo</summary><div class="cols">
+   <div><h3>Adaptive estimator</h3><p>The clean image and the altered recording come from the same simulated body trajectory. The reference uses the known 3D surface motion. Prepared DIS estimates image displacement after correcting camera motion and brightness. Adaptive uses nearby frames and flow features to estimate intensity.</p></div>
+   <div><h3>Optical flow</h3><p>Arrows show pixel displacement from one frame to the next. Each algorithm sees the observed video. The reference comes from the clean simulation. Only visible body points count toward error. Switch off 4× vectors for true displacement lengths.</p></div>
+   <div><h3>Timing and controls</h3><p>Each replay has 60 frames at 12 Hz and 59 adjacent pairs. The last frame has no outgoing measurement. Drag the timeline, click the plot or step frame by frame. The download includes numeric results. Images are compressed for display.</p></div>
+ </div></details>
+</section>
+<section class="section anchor" id="activities"><div class="wrap">
+ <div class="eyebrow">Motion library</div>
+ <div class="spread sectiontitle"><h2>Activities</h2><a class="textlink" href="assets/data/catalog.csv" download><i data-icon="download"></i>Catalog CSV</a></div>
+ <p class="intro">Watch 56 everyday activities and four reference patterns. Select a clip to compare movement in the hands, trunk and whole body.</p>
+ <div class="filterbar"><label class="search"><i data-icon="search"></i><input type="search" id="find" placeholder="Search activities" aria-label="Search activities"></label>
+ <label class="select"><select id="family" aria-label="Activity family"><option value="">All families</option></select></label>
+ <label class="select"><select id="posture" aria-label="Posture"><option value="">All postures</option><option value="sit">Seated</option><option value="stand">Standing</option><option value="transfer">Chair transfer</option></select></label>
+ <span id="count" role="status"></span></div>
+ <div id="gallery" class="gallery"></div>
+ <div class="centering"><button class="btn" id="more">Show more</button><button class="btn" hidden id="reset">Clear filters</button></div>
+</div></section>
+<section class="section anchor" id="results"><div class="wrap">
+ <div class="eyebrow">Synthetic evaluation</div>
+ <h2>When does Adaptive help?</h2>
+ <p class="intro" id="benchIntro"></p>
+ <div class="report">
+  <div class="spread reportswitch"><div class="tabs" role="group" aria-label="Benchmark cohort"><button id="dailyButton" aria-pressed="true">Everyday activities</button><button id="confirmButton" aria-pressed="false">Confirmation study</button></div>
+  <label class="select" id="panelControl"><select id="panelSel" aria-label="Test configuration"><option value="both">Both configurations</option><option value="A">A · Right lead</option><option value="B">B · Left lead</option></select></label></div>
+  <div class="reportBody">
+    <div><div class="spread"><h3>Mean absolute error</h3></div>
+      <p class="caption">Visible body heights per second. Lower is better.</p>
+      <div id="bars" role="table" aria-label="Mean absolute intensity error by condition"></div>
+    </div>
+    <aside><h3 id="benchFocus"></h3><p id="benchCopy"></p><a class="textlink" href="assets/data/by_view.csv" download id="tableDown"><i data-icon="download"></i>Download results</a></aside>
+  </div>
+ </div>
+ <div class="footnote"><i data-icon="info"></i><p>These results measure intensity. Dense flow accuracy is a separate question. Each movement appears under five recording conditions, so the observations are paired.</p></div>
+</div></section>
+<section class="section anchor" id="methods"><div class="wrap guide">
+ <div><div class="eyebrow">Documentation</div><h2>How it works</h2><p>Follow a motion from the simulated body through the camera to the estimator.</p>
+ <a class="btn" href="assets/data/Skeleton_Lab_Study.pdf"><i data-icon="book"></i>Read the study</a></div>
+ <div class="chapters">
+ <details open><summary>Movement and observation noise</summary>
+ <p>First, the controller generates a 3D trajectory in MuJoCo at 500 Hz. Repetitive programs vary timing, amplitude and coordination smoothly across joints. Everyday actions use designed targets. The same body motion can then be replayed under several recording conditions.</p>
+ <p>The clean camera provides a fixed target. Other views add flicker, JPEG artifacts, mask drift, camera motion, blur, shadows or occlusion. Comparing these views isolates the effect of those changes on a given simulated movement.</p>
+ <p>Each trial must pass checks on support, tracking, joint limits, foot slip and sampled overlap. Chair transfers also check seat loading and pelvis height. Visual props can block the body, but they exert no grasp forces.</p>
+ <a class="textlink" href="assets/data/mechanics.csv" download>Mechanical checks</a></details>
+ <details><summary>Defining movement intensity</summary>
+ <p>For each adjacent frame pair, take the magnitude of the displacement vector at each supported body pixel. Compute the 75th percentile, multiply by the frame rate and divide by the height of the visible person in the source image.</p>
+ <div class="equation">I(t) = (12 / h<sub>t</sub>) Q<sub>0.75</sub> { ‖u<sub>t</sub>(p)‖₂ }</div>
+ <p>The result is in visible silhouette heights per second. Viewpoint and occlusion can change this scale. Regional intensities use the full body height and restrict the pixels to one region.</p>
+ <p>In configuration A, standing hand flapping and counter wiping average 0.0130 and 0.0125 across the whole body. Over the hands they average 0.3744 and 0.2592. The choice of region matters.</p>
+ <a href="#videos" class="textlink" id="matchedLink">Watch the matched pair</a></details>
+ <details><summary>How the Adaptive estimator chooses a model</summary>
+ <p>The baseline uses Dense Inverse Search (DIS) after estimating camera motion from the background, correcting brightness and checking the person mask at both ends of each displacement.</p>
+ <p>Adaptive uses a nine-interval temporal neighborhood. It selects the standard joint model for the clip by default. If more than 3.798% of standardized features exceed five standard deviations in magnitude, it switches to a broader model trained with additional obstructions. The input warning signals unfamiliar features. It cannot certify an estimate.</p>
+ <p>The threshold comes from the original validation set. The models were frozen before the everyday comparison. This is an offline replay of model outputs. The pretrained models and local video command are in the repository.</p>
+ <a class="textlink" href="assets/data/scores.csv" download>All everyday panel scores</a></details>
+ <details><summary>Optical flow and endpoint error</summary>
+ <p>Each pixel displacement has horizontal and vertical components. The flow demo compares stock DIS with a learned blend of four candidate fields. The blend uses appearance, silhouette and motion features. The scalar Adaptive estimator is evaluated separately.</p>
+ <p>Endpoint error is the Euclidean distance between the estimated vector and its reference in pixels per frame pair. Demo values pool all eligible pixels over 59 pairs. The overlay samples every sixth pixel in each direction. Under obstruction, both the original pixel and its reference destination must remain outside the screen.</p>
+ <p>The separate 72-motion dense test sampled seven frame pairs per motion. On clean views mean endpoint error fell from 0.278 to 0.172 pixels. With blur, shadow and obstruction it rose from 0.718 to 1.020. The blend can introduce false motion in quiet regions.</p>
+ <a class="textlink" href="assets/data/results.csv" download>Dense motion results</a></details>
+ <details><summary>Separating estimation errors</summary>
+ <p>With a known reference and paired views, squared error separates into four terms. The interactive calculation below uses the selected method and the same motion in all five views.</p>
+ <div class="row mathswitch"><label class="select"><select id="mathTask" aria-label="Error analysis activity"></select></label><label class="select"><select id="mathModel" aria-label="Error analysis method"><option value="adaptive">Adaptive</option><option value="dis">Prepared DIS</option></select></label></div>
+ <div id="partition"></div>
+ <p>Let y be reference intensity, m the mean estimate across views at each time, and g the regression slope of m on y. Centering and least squares give orthogonal residuals, so these squared components add exactly, up to rounding.</p>
+ <ul><li>Offset measures the squared difference in the two time averages.</li><li>Gain error equals (g − 1)² Var(y).</li><li>Shared distortion is the mean squared regression residual of m on y.</li><li>View disagreement averages the squared deviations of each estimate from m.</li></ul>
+ <p>One unreferenced recording cannot by itself tell us which fluctuations came from the person and which came from the camera.</p></details>
+ <details><summary>Topology and temporal structure</summary>
+ <p>The joint training objective includes the lifetime of the longest one-dimensional persistent homology class of the intensity trace, alongside errors in magnitude, variability, differences, spectra, left–right image correlation and agreement across views.</p>
+ <p>Each trace yields 27 windows of six values separated by a stride of two. Subtract the global mean, scale by 1/√6 and compute Vietoris–Rips persistence over the binary field. The longest loop can vary with amplitude. A peak in movement speed can occur twice per physical cycle.</p>
+ <p>The original study includes an ablation that removes the loop term. In its tables, <code>switch</code> is Adaptive, <code>raw</code> is prepared DIS and <code>no_loop</code> omits the topology term.</p>
+ <a class="textlink" href="assets/data/confirm_summary.csv" download>View the model comparison</a></details>
+ <details><summary>Human data and limits of the evidence</summary>
+ <p>A separate session model used 1,404 annotated bouts from six participants to fit duration, gaps and transitions. A restricted set of 325 rocking bouts informed a frequency proxy. The five-second demonstrations here use fixed windows.</p>
+ <p>A separate exercise model learned arm-raise profiles from 100 Vicon recordings of 10 people. That exercise does not validate flapping or rocking. In a separate comparison with wearable timing, the learned intensity calibrators increased disagreement.</p>
+ <p>The activities shown here are simulations with scripted labels. Their scores measure synthetic recovery. Independent human recordings and paired reference measurements are still needed to establish accuracy on people. No participant footage is included.</p>
+ <a class="textlink" href="https://www.idahofallshighered.org/vakanski/ui-prmd.html">UI-PRMD dataset</a></details>
+ </div>
+</div></section>
+<section class="section anchor" id="videos"><div class="wrap">
+ <div class="eyebrow">Video guides</div><h2>Watch the experiments</h2>
+ <div class="films"><div class="screen"><video id="film" controls playsinline preload="none" aria-label="Selected video guide"></video></div>
+ <div><div id="playlist"></div><p id="filmDesc"></p><a class="textlink" id="filmFile" download><i data-icon="download"></i>Download MP4</a></div></div>
+</div></section>
+<section class="section anchor" id="quickstart"><div class="wrap guide">
+ <div><div class="eyebrow">Run locally</div><h2>Quickstart</h2><p>Use the repository root on Linux with Python 3.12, a C++17 compiler and FFmpeg with libx264. The basic simulations run on CPU.</p><div class="row"><a class="btn" href="assets/data/catalog.csv" download>Activity IDs</a><a class="btn" hidden id="gitLink">GitHub</a></div></div>
+ <div class="instructions">
+ <h3>Install dependencies</h3>
+ <pre><code>python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu torchvision==0.22.1+cpu
+python -m pip install -r requirements.txt</code></pre>
+ <h3>Generate and score a trial</h3>
+ <pre><code>python -m everyday trial drink ../trials/drink --view moving
+python -m everyday.benchmark ../trials ../scores
+python -m everyday.regions ../trials ../regions</code></pre>
+ <h3>Compare Adaptive with DIS on a saved motion</h3>
+ <pre><code>python -m dynamics_study replay 240 ../replay --view moving</code></pre>
+ <h3>Measure your own video</h3>
+ <pre><code>python -m dynamics_study video clip.mp4 masks.npz ../local_check</code></pre>
+ <p>Supply 60 frames at 12 Hz and matching binary person masks under the <code>mask</code> key, shaped (60, height, width). Provide new output directories. Review the estimates in <code>intensity.csv</code> and warnings in <code>audit.json</code>. Tracking and segmentation are separate steps.</p>
+ </div>
+</div></section>
+</main>
+<footer><div class="wrap spread"><a class="logo" href="#home"><img width="30" height="30" src="logo.svg" alt="">Skeleton Lab</a><a class="textlink" href="#home">Back to top</a></div></footer>
+<dialog id="activity"><div class="dialoghead spread"><div><span class="eyebrow" id="clipFamily"></span><h2 id="clipTitle"></h2></div><button id="close" class="iconbtn" aria-label="Close activity"><i data-icon="close"></i></button></div>
+<div class="clipGrid"><video controls playsinline id="clip"></video><div class="chart-area">
+ <p id="clipDesc"></p><h3>Regional intensity</h3><p class="caption">Mean speeds in visible body heights per second</p>
+ <div id="clipLegend" class="legend"></div><canvas id="regional" class="plot" aria-label="Regional movement over time"></canvas></div></div>
+ <div class="row dialogfoot"><a id="clipDownload" class="textlink" download><i data-icon="download"></i>Save MP4</a><button id="clipCSV" class="textlink"><i data-icon="download"></i>Save traces</button><button id="clipNext" class="btn small">Next activity</button></div>
+</dialog>
+</body></html>
