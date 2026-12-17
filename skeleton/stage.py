@@ -23,6 +23,13 @@ with np.load(rig) as a:
     fps = int(a["fps"])
     arms = float(a["arms"]) if "arms" in a else 1.0
     breadth = float(a["breadth"]) if "breadth" in a else 1.0
+    daily = "daily_task" in a
+    if daily:
+        prop_labels = a["prop_label"]
+        prop_kinds = a["prop_kind"]
+        prop_size = a["prop_size"]
+        prop_rgb = a["prop_rgb"]
+        prop_pose = a["prop_pose"]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = "CYCLES"
@@ -614,6 +621,91 @@ if task == "desk":
     box((0, 0.752, 0.681), (0.193, 0.133, 0.008), graphite, angles=(0.18, 0, 0))
 
 
+def make_prop(label, kind, size, rgb):
+    # Inputs are display sRGB, while the surface shader expects linear RGB.
+    c = np.asarray(rgb, dtype=float) / 255
+    color = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    mat = material(str(label), color, rough=0.49)
+    bevel = min(0.008, 0.22 * min(size))
+    if kind == "box":
+        obj = box((0, 0, 0), size, mat, bevel=bevel)
+    elif kind == "sphere":
+        obj = ball((0, 0, 0), size, mat, quality=40)
+    elif kind == "cylinder":
+        # Model around Y and bake the half extents so bevels stay in meters.
+        bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=1, depth=2)
+        obj = bpy.context.object
+        for vertex in obj.data.vertices:
+            x, y, z = vertex.co
+            vertex.co = (x * size[0], z * size[1], -y * size[2])
+        for face in obj.data.polygons:
+            face.use_smooth = len(face.vertices) == 4
+        mod = obj.modifiers.new("Soft rim", "BEVEL")
+        mod.width = bevel
+        mod.segments = 3
+        mod.limit_method = "ANGLE"
+        finish(obj, mat, smooth=False)
+    else:
+        raise ValueError(f"Unknown prop kind {kind}")
+    obj.name = str(label)
+    # Index zero occludes the body in the depth pass without entering its mask.
+    obj.pass_index = 0
+    return obj, obj.matrix_basis.copy()
+
+
+props = []
+if daily:
+    for data in zip(prop_labels, prop_kinds, prop_size, prop_rgb):
+        props.append(make_prop(*data))
+
+
+def frame_daily_scene(camera, angle):
+    """Fit one perspective camera to all poses so the view stays fixed."""
+    from itertools import product
+
+    corners = np.array(list(product((-1, 1), repeat=3)))
+    world = []
+    for bone, pieces in fig.items():
+        # Bound the actual mesh in bone-local space, then move the eight
+        # corners through the whole sequence. This includes feet and hair.
+        points = []
+        for obj, local in pieces:
+            vertices = np.array([v.co[:] for v in obj.data.vertices])
+            m = np.asarray(local)
+            points.append(vertices @ m[:3, :3].T + m[:3, 3])
+        points = np.vstack(points)
+        lo, hi = points.min(0), points.max(0)
+        if bone.startswith("handbody"):
+            lo -= 0.025
+            hi += 0.025
+        bounds = (lo + hi + corners * (hi - lo)) * 0.5
+        if bone == "torso":
+            bounds[:, 0] *= breadth
+        if bone.startswith(("upperarm", "forearm")):
+            bounds[:, 1] *= arms
+        j = bones.index(bone)
+        world.append(bounds @ rotations[:, j].transpose(0, 2, 1) + positions[:, j, None])
+    for size, pose in zip(prop_size, prop_pose):
+        world.append((corners * size) @ pose[:, :3, :3].transpose(0, 2, 1) + pose[:, None, :3, 3])
+
+    back = np.array([sin(angle), 0.24 if seat else 0.15, cos(angle)])
+    back /= np.linalg.norm(back)
+    right = np.cross([0, 1, 0], back)
+    right /= np.linalg.norm(right)
+    basis = np.stack([right, np.cross(back, right), back], axis=1)
+    projected = np.concatenate(world).reshape(-1, 3) @ basis
+    xy, z = projected[:, :2], projected[:, 2:]
+    # Each point must satisfy |xy - center| <= slope * (camera_z - z).
+    # The two supporting lines in each direction give the exact minimum
+    # distance for our bounding boxes and a 6 percent margin per side.
+    slope = 0.44 * camera.data.sensor_width / camera.data.lens
+    upper = (xy + slope * z).max(0)
+    lower = (xy - slope * z).min(0)
+    distance = max((upper - lower).max() / (2 * slope), z.max() + 0.3)
+    camera.matrix_world = Matrix(basis.tolist()).to_4x4()
+    camera.location = basis @ np.r_[(upper + lower) / 2, distance]
+
+
 def light(pos, to, energy, size, color):
     bpy.ops.object.light_add(type="AREA", location=pos)
     obj = bpy.context.object
@@ -660,6 +752,8 @@ cam.matrix_world = Matrix(
     np.stack([right, np.cross(back, right), back], 1).tolist()
 ).to_4x4()
 cam.location = center + dist * np.array([sin(angle), 0.106, cos(angle)])
+if daily:
+    frame_daily_scene(cam, angle)
 sc.view_layers[0].name = "View"
 if os.getenv("LABELS_ONLY"):
     flat = material("index", (0.5, 0.5, 0.5))
@@ -674,6 +768,8 @@ for l, obj in enumerate(moving, len(bones)):
     obj.pass_index = l
 extra = []
 for idx in range(start, min(stop, len(positions))):
+    for p, (obj, local) in enumerate(props):
+        obj.matrix_world = Matrix(prop_pose[p, idx].tolist()) @ local
     for b, parts in fig.items():
         j = bones.index(b)
         frame = Matrix(rotations[idx, j].tolist()).to_4x4()

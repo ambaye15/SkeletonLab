@@ -150,15 +150,21 @@ def ptr(*args):
 
 
 def render(rig, i, w=160, s=3, angle=None):
+    return draw_scene(view(rig, i, w * s, angle), w, s)
+
+
+def draw_scene(layout, w, s, *, color_only=False):
+    """Render a prepared mesh layout. Object index zero is static scenery."""
     assert s % 2 == 1
     lib = binary()
     W = w * s
-    V, stat, dyn, C, M, params = view(rig, i, W, angle)
+    V, stat, dyn, C, M, params = layout
     n = len(M)
     frames = np.empty((n, w, w, 3), np.uint8)
     ids = np.empty((n, w, w), np.uint8)
-    uv = np.zeros((n - 1, w, w, 2), np.float32)
-    vis = np.zeros((n - 1, w, w), np.uint8)
+    pairs = 0 if color_only else n - 1
+    uv = np.zeros((pairs, w, w, 2), np.float32)
+    vis = np.zeros((pairs, w, w), np.uint8)
     bg = np.full((W, W, 3), 184, np.uint8)
     dz = np.full((W, W), 1.0e5, "f")
     own = np.zeros((W, W), np.uint8)
@@ -170,13 +176,14 @@ def render(rig, i, w=160, s=3, angle=None):
     bg[yy > W * 0.55] = base[yy > W * 0.55]
     mats = np.ascontiguousarray(M[:, :, :3, :], "f")
     lib.draw(W, len(V), len(stat), *ptr(V, stat, mats[0], C, bg, dz, own))
-    H = np.ascontiguousarray(M[1:] @ np.linalg.inv(M[:-1]), "f")
+    if not color_only:
+        H = np.ascontiguousarray(M[1:] @ np.linalg.inv(M[:-1]), "f")
     for t, a in enumerate(mats):
         rgb, d, b = bg.copy(), dz.copy(), own.copy()
         lib.draw(W, len(V), len(dyn), *ptr(V, dyn, a, C, rgb, d, b))
         frames[t] = cv.resize(rgb, (w, w), interpolation=cv.INTER_AREA)
         ids[t] = b[s // 2 :: s, s // 2 :: s]
-        if t:
+        if t and not color_only:
             lib.project(w, s, *ptr(H[t - 1], pd, pb, d, b, uv[t - 1], vis[t - 1]))
         pd, pb = d, b
     return frames, ids, uv, vis, params

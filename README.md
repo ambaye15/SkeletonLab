@@ -4,6 +4,26 @@ A controlled environment for measuring repeated movement. Generate a physical tr
 
 [![Synchronized flapping trial with frontal and lateral views](media/joint-preview.jpg)](media/Skeleton_Lab_Joint_Views.mp4)
 
+## Everyday activities
+
+Use [56 everyday tasks and four reference patterns](everyday/README.md) to test how well a movement measurement handles ordinary gestures, household tasks, play, walking and chair transfers. [Browse the catalog](everyday/study/catalog.csv) or watch a clip.
+
+| Video | What to look for |
+|---|---|
+| [Everyday movement](media/Skeleton_Lab_Everyday_Movement.mp4) · 40 s | Eight examples including drinking, typing and brushing teeth. |
+| [Matched movements](media/Skeleton_Lab_Matched_Movements.mp4) · 20 s | Compare counter wiping with hand flapping. Whole-body averages are close while hand movement differs. |
+| [Mixed activities](media/Skeleton_Lab_Mixed_Activities.mp4) · 40 s | Two continuous simulations include labeled transitions and synchronized wrist speeds. |
+
+After setup, run these commands from the repository root.
+
+```sh
+python -m everyday list
+python -m everyday trial drink ../drink --view moving
+python -m everyday sequence ../greeting wave flap clap
+```
+
+See the [two-panel results](everyday/README.md#what-the-tests-showed) for 600 paired camera observations and known limitations. Object placement is scripted. The new activity labels come from the simulator.
+
 ## Watch a trial
 
 | File | What to look for |
